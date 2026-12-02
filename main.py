@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-GRAYSCALE_WEIGHTS = np.array([0.2126, 0.7152, 0.0722])
+GRAYSCALE_WEIGHTS = np.array([0.299, 0.587, 0.114])
 TOP_COLOR_VALUE = 255
 
 SOBEL_HORIZONTAL = np.array([[-1, 0, 1],
