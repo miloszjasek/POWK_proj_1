@@ -322,7 +322,10 @@ class App:
     def load_image(self):
         path = filedialog.askopenfilename(
             title="Wybierz obraz",
-            filetypes=[("Obrazy", "*.png *.jpg *.jpeg *.bmp *.tif *.tiff"), ("Wszystkie pliki", "*.*")])
+            filetypes=[
+                ("Obrazy", ("*.png", "*.jpg", "*.jpeg", "*.jfif", "*.bmp", "*.tif", "*.tiff")),
+                ("Wszystkie pliki", "*.*"),
+            ])
         if not path:
             return
         try:
@@ -345,7 +348,7 @@ class App:
         self.otsu_info = None
         self.compute_preview()
         if step > 1:
-            self.metric_var.set(self.metric_var.get() + " ")
+            self.metric_var.set(self.metric_var.get())
 
     def save_to_disk(self):
         if self.base is None:

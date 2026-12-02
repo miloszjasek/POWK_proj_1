@@ -89,8 +89,8 @@ def convolve2d(image, kernel):
 
 def sobel(gray):
     gray = gray.astype(float)
-    gradient_x = convolve2d(gray, SOBEL_HORIZONTAL)   # zmiana w poziomie
-    gradient_y = convolve2d(gray, SOBEL_VERTICAL)     # zmiana w pionie
+    gradient_x = convolve2d(gray, SOBEL_HORIZONTAL)
+    gradient_y = convolve2d(gray, SOBEL_VERTICAL)
     strength = np.sqrt(gradient_x ** 2 + gradient_y ** 2)
     return strength, gradient_x, gradient_y
 
@@ -98,20 +98,20 @@ def thin_edges(strength, angle):
     height, width = strength.shape
     result = np.zeros((height, width))
 
-    for y in range(1, height - 1):          # brzegi pomijamy, nie mają pełnych sąsiadów
+    for y in range(1, height - 1):
         for x in range(1, width - 1):
             a = angle[y, x]
 
-            if a < 22.5 or a >= 157.5:      # kierunek poziomy
+            if a < 22.5 or a >= 157.5:
                 neighbor_1 = strength[y, x - 1]
                 neighbor_2 = strength[y, x + 1]
-            elif a < 67.5:                  # przekątna
+            elif a < 67.5:
                 neighbor_1 = strength[y - 1, x - 1]
                 neighbor_2 = strength[y + 1, x + 1]
-            elif a < 112.5:                 # kierunek pionowy
+            elif a < 112.5:
                 neighbor_1 = strength[y - 1, x]
                 neighbor_2 = strength[y + 1, x]
-            else:                           # druga przekątna
+            else:
                 neighbor_1 = strength[y - 1, x + 1]
                 neighbor_2 = strength[y + 1, x - 1]
 
@@ -137,23 +137,23 @@ def hysteresis(strong, weak):
     return edges
 
 def canny(gray, low_ratio=0.1, high_ratio=0.2, sigma=1.4):
-    blurred = convolve2d(gray.astype(float), gaussian_kernel(5, sigma))   # krok 1
+    blurred = convolve2d(gray.astype(float), gaussian_kernel(5, sigma))
 
-    strength, gradient_x, gradient_y = sobel(blurred)                     # krok 2
+    strength, gradient_x, gradient_y = sobel(blurred)
     angle = np.degrees(np.arctan2(gradient_y, gradient_x)) % 180
 
-    thin = thin_edges(strength, angle)                                    # krok 3
+    thin = thin_edges(strength, angle)
 
-    high = high_ratio * thin.max()                                        # krok 4
+    high = high_ratio * thin.max()
     low = low_ratio * thin.max()
     strong = thin >= high
     weak = (thin >= low) & ~strong
 
-    edges = hysteresis(strong, weak)                                      # krok 5
+    edges = hysteresis(strong, weak)
     return (edges * TOP_COLOR_VALUE).astype(np.uint8)
 
 def mean_filter(image, size=3):
-    kernel = np.ones((size, size)) / (size * size)   # same jedynki, suma wag = 1
+    kernel = np.ones((size, size)) / (size * size)
     result = convolve2d(image.astype(float), kernel)
     return np.clip(result, 0, TOP_COLOR_VALUE).astype(np.uint8)
 
@@ -188,29 +188,5 @@ def mse(original, processed):
 def psnr(original, processed):
     error = mse(original, processed)
     if error == 0:
-        return float("inf")          # obrazy identyczne, log z nieskończoności
+        return float("inf")
     return 10 * np.log10(TOP_COLOR_VALUE ** 2 / error)
-
-def main():
-    image_path = "images/cat.png"  # Replace with your image path
-    image_array = transform_image_to_array(image_path)
-    
-    grayscale_image = grayscale_array(image_array)
-    
-    plt.imshow(grayscale_image, cmap="gray")
-    plt.axis('off')
-    plt.show()
-
-    thresholded_image = threshold_array(grayscale_image, 128)
-    plt.imshow(thresholded_image, cmap="gray")
-    plt.axis('off')
-    plt.show()
-
-    threshold, _ = get_otsu_threshold(grayscale_image)
-    thresholded_image = threshold_array(grayscale_image, threshold)
-    plt.imshow(thresholded_image, cmap="gray")
-    plt.axis('off')
-    plt.show()
-    
-if __name__ == "__main__":
-    main()
